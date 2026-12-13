@@ -1,3 +1,11 @@
 {
-  "cmake.sourceDirectory": "C:/Users/ACER/Desktop/myproject/Morta/junk/morta"
+  "cmake.sourceDirectory": "${workspaceFolder}",
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.arguments": [
+    "--compile-commands-dir=${workspaceFolder}/build/x64-Debug",
+    "--background-index",
+    "--clang-tidy",
+    "--header-insertion=iwyu",
+    "--completion-style=detailed"
+  ]
 }

@@ -213,6 +213,101 @@
       ]
     },
     {
+      "name": "android-arm64-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/build/install/${presetName}",
+      "toolchainFile": "$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "ANDROID_ABI": "arm64-v8a",
+        "ANDROID_PLATFORM": "android-24",
+        "ANDROID_STL": "c++_static"
+      }
+    },
+    {
+      "name": "android-arm64-Debug",
+      "displayName": "Android arm64-v8a Debug",
+      "inherits": [
+        "android-arm64-base",
+        "type-Debug"
+      ]
+    },
+    {
+      "name": "android-arm64-Release",
+      "displayName": "Android arm64-v8a Release",
+      "inherits": [
+        "android-arm64-base",
+        "type-Release"
+      ]
+    },
+    {
+      "name": "android-arm32-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/build/install/${presetName}",
+      "toolchainFile": "$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "ANDROID_ABI": "armeabi-v7a",
+        "ANDROID_PLATFORM": "android-24",
+        "ANDROID_STL": "c++_static"
+      }
+    },
+    {
+      "name": "android-arm32-Debug",
+      "displayName": "Android armeabi-v7a (32-bit) Debug",
+      "inherits": [
+        "android-arm32-base",
+        "type-Debug"
+      ]
+    },
+    {
+      "name": "android-arm32-Release",
+      "displayName": "Android armeabi-v7a (32-bit) Release",
+      "inherits": [
+        "android-arm32-base",
+        "type-Release"
+      ]
+    },
+    {
+      "name": "ios-base",
+      "hidden": true,
+      "generator": "Xcode",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/build/install/${presetName}",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      },
+      "cacheVariables": {
+        "CMAKE_SYSTEM_NAME": "iOS",
+        "CMAKE_OSX_SYSROOT": "iphoneos",
+        "CMAKE_OSX_ARCHITECTURES": "arm64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "14.0",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "ios-arm64-Debug",
+      "displayName": "iOS arm64 Debug",
+      "inherits": [
+        "ios-base",
+        "type-Debug"
+      ]
+    },
+    {
+      "name": "ios-arm64-Release",
+      "displayName": "iOS arm64 Release",
+      "inherits": [
+        "ios-base",
+        "type-Release"
+      ]
+    },
+    {
       "name": "x86-DebugASan",
       "displayName": "x86 DebugASan",
       "description": "Debug plus AddressSanitizer (needs the VS C++ AddressSanitizer component)",
@@ -271,6 +366,30 @@
     {
       "name": "x86-DebugASan",
       "configurePreset": "x86-DebugASan"
+    },
+    {
+      "name": "android-arm64-Debug",
+      "configurePreset": "android-arm64-Debug"
+    },
+    {
+      "name": "android-arm64-Release",
+      "configurePreset": "android-arm64-Release"
+    },
+    {
+      "name": "android-arm32-Debug",
+      "configurePreset": "android-arm32-Debug"
+    },
+    {
+      "name": "android-arm32-Release",
+      "configurePreset": "android-arm32-Release"
+    },
+    {
+      "name": "ios-arm64-Debug",
+      "configurePreset": "ios-arm64-Debug"
+    },
+    {
+      "name": "ios-arm64-Release",
+      "configurePreset": "ios-arm64-Release"
     }
   ],
   "testPresets": [
