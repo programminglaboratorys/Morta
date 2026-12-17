@@ -28,6 +28,4 @@ struct State {
 
 extern State g_morta;
 
-void reset_all();
-
 } // namespace morta
