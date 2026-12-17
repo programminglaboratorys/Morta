@@ -1,0 +1,4 @@
+#define MORTA_LOG_INFO(MSG)
+#define MORTA_LOG_WARNING(MSG)
+#define MORTA_LOG_ERROR(MSG)
+//#define MORTA_LOG_(MSG)
