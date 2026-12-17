@@ -1,5 +1,5 @@
 namespace morta {
-struct CameraFeed {
+struct CameraFeedState {
     int cameraTextureId = 0;
 };
 

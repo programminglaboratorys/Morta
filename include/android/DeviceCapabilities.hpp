@@ -37,4 +37,6 @@ uint_8 hasPermission(JNIEnv* env, jobject context, const char* permissionName) {
     return 0;
 }
 
+
+
 }

@@ -26,6 +26,10 @@ struct State {
     ModuleFlags sample; // not used
 };
 
+struct Modules {
+    
+}
+
 extern State g_morta;
 
 } // namespace morta
