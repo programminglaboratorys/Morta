@@ -1,13 +1,14 @@
 #pragma once
 #include <cstdint>
-#include "morta_types.hpp"
+#include "types.hpp"
+#include "CameraFeed.hpp"
 
 namespace morta {
 
 
 struct State {
     RunState run_state = RunState::Idle;
-    ModuleFlags camera;
+    CameraFeedState camera;
     ModuleFlags gyro;
     ModuleFlags ar; // planned
     ModuleFlags detection; // planned
