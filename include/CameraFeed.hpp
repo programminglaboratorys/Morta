@@ -1,4 +1,6 @@
-#include "types.hpp"
+#pragma once
+#include <cstdint>
+#include "morta/types.hpp"
 namespace morta {
 
 typedef struct {
@@ -15,7 +17,7 @@ struct CameraFeedState {
     ModuleFlags flags;
     int camera_texture_id = 0;
 
-}
+};
 
 
 } // morta
