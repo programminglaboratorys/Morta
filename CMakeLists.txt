@@ -24,15 +24,18 @@ option(MORTA_FORCE_FALLBACK_AR_OFF "Force HasNativeARAvailableNow() to false (Gy
 file(GLOB MORTA_SHARED_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 if(ANDROID)
+    set(MORTA_PLATFORM_DIR "android")
     file(GLOB MORTA_PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/android/*.cpp")
     add_library(${PROJECT_NAME} SHARED ${MORTA_SHARED_SOURCES} ${MORTA_PLATFORM_SOURCES})
     set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "Hyperion")
     target_link_libraries(${PROJECT_NAME} PRIVATE log android camera2ndk GLESv2)
 elseif(IOS)
+    set(MORTA_PLATFORM_DIR "ios")
     file(GLOB MORTA_PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/ios/*.cpp")
     add_library(${PROJECT_NAME} STATIC ${MORTA_SHARED_SOURCES} ${MORTA_PLATFORM_SOURCES})
     set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "Hyperion")
 else()
+    set(MORTA_PLATFORM_DIR "desktop")
     file(GLOB MORTA_PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/desktop/*.cpp")
     add_library(${PROJECT_NAME} STATIC ${MORTA_SHARED_SOURCES} ${MORTA_PLATFORM_SOURCES})
 endif()
@@ -46,6 +49,7 @@ endif()
 target_include_directories(${PROJECT_NAME}
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/${MORTA_PLATFORM_DIR}>
         $<INSTALL_INTERFACE:include>
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src

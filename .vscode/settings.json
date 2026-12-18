@@ -2,7 +2,7 @@
   "cmake.sourceDirectory": "${workspaceFolder}",
   "C_Cpp.intelliSenseEngine": "disabled",
   "clangd.arguments": [
-    "--compile-commands-dir=${workspaceFolder}/build/x64-Debug",
+    "--compile-commands-dir=${command:cmake.buildDirectory}",
     "--background-index",
     "--clang-tidy",
     "--header-insertion=iwyu",
