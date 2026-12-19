@@ -49,7 +49,8 @@ std::vector<CameraInfo> CameraFeed_GetAllCameraInfo() {
     if (ACameraManager_getCameraCharacteristics(
             manager, cameraIds->cameraIds[i], &metadata) != ACAMERA_OK ||
         !metadata) {
-      MORTA_LOG_ERROR("getAllCameraInfo() unable to get camera id list");
+      MORTA_LOG_ERROR(
+          "getAllCameraInfo() unable to get camera characteristics");
       continue;
     }
 
@@ -94,14 +95,14 @@ std::vector<CameraInfo> CameraFeed_GetAllCameraInfo() {
 int CameraFeed_Enable(CameraFeedState *state) {
   ACameraManager *manager = ACameraManager_create();
   if (!manager) {
-    MORTA_LOG_ERROR("getAllCameraInfo() unable to get camera manager")
+    MORTA_LOG_ERROR("CameraFeed_Enable() unable to create camera manager");
     return 1;
   }
 
   ACameraIdList *camera_ids = nullptr;
   if (ACameraManager_getCameraIdList(manager, &camera_ids) != ACAMERA_OK ||
       !camera_ids) {
-    MORTA_LOG_ERROR("getAllCameraInfo() unable to get camera id list")
+    MORTA_LOG_ERROR("CameraFeed_Enable() unable to get camera id list");
     ACameraManager_delete(manager);
     return 2;
   }
@@ -113,7 +114,8 @@ int CameraFeed_Enable(CameraFeedState *state) {
             manager, camera_ids->cameraIds[i], &metadata) != ACAMERA_OK ||
         !metadata) {
       // TODO: log the camera id
-      MORTA_LOG_ERROR("getAllCameraInfo() unable to get camera");
+      MORTA_LOG_ERROR(
+          "CameraFeed_Enable() unable to get camera characteristics");
       continue;
     }
 
@@ -124,11 +126,14 @@ int CameraFeed_Enable(CameraFeedState *state) {
 
     if (MORTA_CAMERAFEED_READMATE(ACAMERA_LENS_FACING, 1, entry)) {
       info.facing = entry.data.u8[0];
-      if (info.facing != ACAMERA_LENS_FACING_BACK)
+      if (info.facing != ACAMERA_LENS_FACING_BACK) {
+        ACameraMetadata_free(metadata);
         continue; // skip non back facing cameras
+      }
     } else {
       // TODO: log the id
-      MORTA_LOG_ERROR("was unable to get ACAMERA_LENS_FACING camera info of ");
+      MORTA_LOG_ERROR("CameraFeed_Enable() unable to get ACAMERA_LENS_FACING");
+      ACameraMetadata_free(metadata);
       continue;
     }
 
@@ -158,8 +163,11 @@ int CameraFeed_Enable(CameraFeedState *state) {
     state->camera_info = info;    // save our back facing camera data
 
     ACameraMetadata_free(metadata);
-    break; // we found our front facing camera
+    break; // we found our back facing camera
   }
+
+  state->manager = manager;
+  state->camera_ids = camera_ids;
 
   return 0;
 }
