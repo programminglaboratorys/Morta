@@ -1,3 +1,4 @@
+#pragma once
 #include "logger.hpp"
 #include <cstdint>
 #include <jni.h>
