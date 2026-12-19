@@ -124,6 +124,7 @@ int CameraFeed_Enable(CameraFeedState *state) {
 
     info.camera_id = i;
 
+    // get all camera info
     if (MORTA_CAMERAFEED_READMATE(ACAMERA_LENS_FACING, 1, entry)) {
       info.facing = entry.data.u8[0];
       if (info.facing != ACAMERA_LENS_FACING_BACK) {
@@ -161,9 +162,15 @@ int CameraFeed_Enable(CameraFeedState *state) {
     state->camera_id =
         camera_ids->cameraIds[i]; // copys the const char* to a std::string
     state->camera_info = info;    // save our back facing camera data
-
     ACameraMetadata_free(metadata);
     break; // we found our back facing camera
+  }
+
+  if (state->camera_id.empty()) {
+    // TODO: log camera information for debugging
+    MORTA_LOG_DEBUG("CameraFeed_Enable() found back facing camera!");
+  } else {
+    MORTA_LOG_DEBUG("CameraFeed_Enable() no camera was found");
   }
 
   state->manager = manager;
