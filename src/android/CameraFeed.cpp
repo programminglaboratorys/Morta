@@ -27,7 +27,7 @@ namespace morta {
   (ACameraMetadata_getConstEntry(metadata, (tag), &(entry)) == ACAMERA_OK &&   \
    (entry).count >= (min_count))
 
-std::vector<CameraInfo> getAllCameraInfo() {
+std::vector<CameraInfo> CameraFeed_GetAllCameraInfo() {
   std::vector<CameraInfo> cameras;
 
   ACameraManager *manager = ACameraManager_create();
