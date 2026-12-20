@@ -123,3 +123,6 @@ Release/
 Thumbs.db
 *.swp
 junk/
+
+
+exports.cpp
