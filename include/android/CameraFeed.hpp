@@ -1,7 +1,5 @@
 #pragma once
-#include "JNI.hpp"
 #include "morta/types.hpp"
-
 //
 #include <GLES2/gl2.h>
 #include <GLES2/gl2ext.h>
@@ -18,7 +16,7 @@
 
 namespace morta {
 
-typedef struct {
+struct CameraInfo {
   int32_t camera_id = -1;
   int32_t width = -1;
   int32_t height = -1;
@@ -27,7 +25,7 @@ typedef struct {
   float phys_h = -1.0f;
   float focal_len = -1.0f;
   uint8_t facing = 0;
-} CameraInfo;
+};
 
 struct CameraFeedSessionManager {
   jobject surface_texture = nullptr;
