@@ -1,4 +1,5 @@
 #include "CameraFeed.hpp"
+#include "JNI.hpp"
 #include "logger.hpp"
 #include <camera/NdkCameraManager.h>
 #include <camera/NdkCameraMetadata.h>
@@ -178,6 +179,115 @@ int CameraFeed_Enable(CameraFeedState *state) {
 
   return 0;
 }
+
+static void OnCameraDisconnected(void *, ACameraDevice *) {
+  MORTA_LOG_ERROR("CameraFeed: camera device disconnected");
+}
+
+static void OnCameraError(void *, ACameraDevice *, int error) {
+  MORTA_LOG_ERROR("CameraFeed: camera device error %d", error);
+}
+
+static void OnSessionClosed(void *, ACameraCaptureSession *) {}
+static void OnSessionReady(void *, ACameraCaptureSession *) {}
+static void OnSessionActive(void *, ACameraCaptureSession *) {}
+
+void Camerafeed_Activate(CameraFeedState *state) {
+  if (!state || !state->manager || state->camera_id.empty()) {
+    MORTA_LOG_ERROR("Camerafeed_Activate() called without a valid camera");
+    return;
+  }
+
+  JNIEnv *env = GetJNIEnv();
+  if (!env) {
+    MORTA_LOG_ERROR("Camerafeed_Activate() failed to get JNIEnv");
+    return;
+  }
+
+  CameraFeedSessionManager &session = state->session;
+
+  glGenTextures(1, &state->camera_texture_id);
+  glBindTexture(GL_TEXTURE_EXTERNAL_OES, state->camera_texture_id);
+  glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+  jclass st_cls = env->FindClass("android/graphics/SurfaceTexture");
+  jmethodID st_ctor = env->GetMethodID(st_cls, "<init>", "(I)V");
+  jobject st_local =
+      env->NewObject(st_cls, st_ctor, (jint)state->camera_texture_id);
+  session.surface_texture = env->NewGlobalRef(st_local);
+  env->DeleteLocalRef(st_local);
+
+  jmethodID set_size =
+      env->GetMethodID(st_cls, "setDefaultBufferSize", "(II)V");
+  env->CallVoidMethod(session.surface_texture, set_size,
+                      state->camera_info.width, state->camera_info.height);
+  env->DeleteLocalRef(st_cls);
+
+  jclass surf_cls = env->FindClass("android/view/Surface");
+  jmethodID surf_ctor = env->GetMethodID(
+      surf_cls, "<init>", "(Landroid/graphics/SurfaceTexture;)V");
+  jobject surf_local =
+      env->NewObject(surf_cls, surf_ctor, session.surface_texture);
+  session.surface = env->NewGlobalRef(surf_local);
+  env->DeleteLocalRef(surf_local);
+  env->DeleteLocalRef(surf_cls);
+
+  session.window = ANativeWindow_fromSurface(env, session.surface);
+  if (!session.window) {
+    MORTA_LOG_ERROR("Camerafeed_Activate() ANativeWindow_fromSurface failed");
+    return;
+  }
+
+  state->device_callbacks = {};
+  state->device_callbacks.onDisconnected = OnCameraDisconnected;
+  state->device_callbacks.onError = OnCameraError;
+
+  camera_status_t status = ACameraManager_openCamera(
+      state->manager, state->camera_id.c_str(), &state->device_callbacks,
+      &state->camera_device);
+  if (status != ACAMERA_OK || !state->camera_device) {
+    MORTA_LOG_ERROR("Camerafeed_Activate() openCamera failed: %d", status);
+    return;
+  }
+
+  ACaptureSessionOutputContainer_create(&session.output_container);
+  ACaptureSessionOutput_create(session.window, &session.session_output);
+  ACaptureSessionOutputContainer_add(session.output_container,
+                                     session.session_output);
+
+  ACameraCaptureSession_stateCallbacks session_callbacks = {};
+  session_callbacks.onClosed = OnSessionClosed;
+  session_callbacks.onReady = OnSessionReady;
+  session_callbacks.onActive = OnSessionActive;
+
+  status = ACameraDevice_createCaptureSession(
+      state->camera_device, session.output_container, &session_callbacks,
+      &session.capture_session);
+  if (status != ACAMERA_OK || !session.capture_session) {
+    MORTA_LOG_ERROR("Camerafeed_Activate() createCaptureSession failed: %d",
+                    status);
+    return;
+  }
+
+  ACameraDevice_createCaptureRequest(state->camera_device, TEMPLATE_RECORD,
+                                     &session.capture_request);
+  ACameraOutputTarget_create(session.window, &session.output_target);
+  ACaptureRequest_addTarget(session.capture_request, session.output_target);
+
+  status = ACameraCaptureSession_setRepeatingRequest(
+      session.capture_session, nullptr, 1, &session.capture_request, nullptr);
+  if (status != ACAMERA_OK) {
+    MORTA_LOG_ERROR("Camerafeed_Activate() setRepeatingRequest failed: %d",
+                    status);
+  }
+}
+
+void Camerafeed_OpenCamera(CameraFeedState *state) {}
+
+// void Camerafeed_IsValid(CameraFeedState *state) {}
 
 } // namespace morta
 
