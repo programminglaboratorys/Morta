@@ -9,8 +9,9 @@ struct GyroState {
   // NOTE: maybe looper can be stored in the global state instead of here
   ALooper *looper = nullptr;
   ASensorManager *sensor_manager = nullptr;
-  const ASensor *sensor = nullptr;
+  const ASensor *rotation_sensor = nullptr;
   ASensorEventQueue *event_queue = nullptr;
+
   //
   float raw[4];
   int reference_frame = 0;

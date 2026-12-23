@@ -14,11 +14,21 @@ int Gyro_Enable(GyroState *state) {
   } else {
     sensor_type = K_REF_FRAME_SESNORS[frameref];
   }
-  state->sensor =
+  state->rotation_sensor =
       ASensorManager_getDefaultSensor(state->sensor_manager, sensor_type);
   state->event_queue = ASensorManager_createEventQueue(
       state->sensor_manager, state->looper, -2, nullptr, nullptr);
 }
+
+void Gyro_Disable(GyroState *state) {
+  auto sensor_manager = state->sensor_manager;
+  auto event_queue = state->event_queue;
+
+  if (sensor_manager && event_queue) {
+    ASensorManager_destroyEventQueue(sensor_manager, event_queue);
+  }
+  state->event_queue = nullptr;
+  state->rotation_sensor = nullptr;
 }
 
 } // namespace morta
