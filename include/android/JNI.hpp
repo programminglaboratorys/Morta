@@ -8,7 +8,21 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
   return JNI_VERSION_1_6;
 }
 
-// another way, later
+inline JNIEnv *GetJNIEnv() {
+  if (!g_vm)
+    return nullptr;
+  JNIEnv *env = nullptr;
+  jint res = g_vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6);
+  if (res == JNI_EDETACHED) {
+    if (g_vm->AttachCurrentThread(&env, nullptr) != JNI_OK)
+      return nullptr;
+  } else if (res != JNI_OK) {
+    return nullptr;
+  }
+  return env;
+}
+
+// another way, look into later
 
 // static JavaVM *g_vm = nullptr;
 
