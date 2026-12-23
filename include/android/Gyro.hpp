@@ -3,13 +3,16 @@
 
 namespace morta {
 
+static const int K_REF_FRAME_SESNORS[3] = {15, 11, 15};
+
 struct GyroState {
   // NOTE: maybe looper can be stored in the global state instead of here
   ALooper *looper = nullptr;
-  ASensorManager *sensorManager = nullptr;
-  ASensor *sensor = nullptr;
-  ASensorEventQueue *eventQueue = nullptr;
+  ASensorManager *sensor_manager = nullptr;
+  const ASensor *sensor = nullptr;
+  ASensorEventQueue *event_queue = nullptr;
   //
+  float raw[4];
   int reference_frame = 0;
 };
 
